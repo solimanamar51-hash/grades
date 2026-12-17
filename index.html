@@ -42,8 +42,9 @@ th{background:transparent;color:#3c4d39;font-size:14px;font-weight:700;text-alig
 th .hl{float:left;color:#2E7D32}
 td{background:#fff;padding:12px 10px;vertical-align:middle;border-top:1px solid #e6ede6;border-bottom:1px solid #e6ede6}
 td.n{border-right:1px solid #e6ede6;border-radius:0 14px 14px 0;text-align:center;color:#6b7a68;font-size:15px;padding:12px 2px}
-td.nm{border-left:1px solid #e6ede6;border-radius:14px 0 0 14px;font-size:17px;font-weight:600;word-break:break-word;overflow-wrap:anywhere}
-input.mk{width:66px;padding:10px 4px;margin-inline-start:10px;border:2px solid #cfdccf;border-radius:12px;font-size:20px;font-weight:800;text-align:center;vertical-align:middle;background:#fbfdfb}
+td.nm{border-left:1px solid #e6ede6;border-radius:14px 0 0 14px;font-size:17px;font-weight:600;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;min-height:52px}
+.nmtext{min-width:0;word-break:break-word;overflow-wrap:anywhere;align-self:center}
+input.mk{width:66px;padding:10px 4px;margin:0;border:2px solid #cfdccf;border-radius:12px;font-size:20px;font-weight:800;text-align:center;background:#fbfdfb;align-self:center}
 input.mk:focus{outline:none;border-color:#2E7D32;box-shadow:0 0 0 4px rgba(46,125,50,.15)}
 input.mk.bad{border-color:#c62828;background:#fff4f4}
 .st{font-size:12px;margin-inline-start:6px;color:#6b7a68}
@@ -162,7 +163,7 @@ function render(data){
   for (var i = 0; i < list.length; i++){
     var s = list[i];
     h += '<tr><td class="n">' + (i + 1) + '</td>';
-    h += '<td class="nm">' + s.name + ' <input class="mk" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="' + MAXM + '" data-row="' + s.row + '" value="' + (s.mark === null ? '' : s.mark) + '"><span class="st" id="st' + s.row + '"></span></td></tr>';
+    h += '<td class="nm"><span class="nmtext">' + s.name + '</span><input class="mk" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="' + MAXM + '" data-row="' + s.row + '" value="' + (s.mark === null ? '' : s.mark) + '"><span class="st" id="st' + s.row + '"></span></td></tr>';
   }
   h += '</table>';
   el('tblwrap').innerHTML = h;
