@@ -90,7 +90,7 @@ input.mk.bad{border-color:#c62828;background:#fff4f4}
 
 <script>
 var API_URL = 'https://script.google.com/macros/s/AKfycbwOCOQRZXLeVwqqxmaJ4p9HNXdEsDXmWepyv9GYTz4nRyI8z4m-xnlBXf05FI7zXT_uZQ/exec';
-var MAXM = 40, CODE = '', _cbN = 0, TEXTSUB = [];
+var MAXM = 40, CODE = '', _cbN = 0, TEXTSUB = [], ALLCLS = [], SUBMAP = {};
 
 function el(id){ return document.getElementById(id); }
 function say(id, t, cls){ var e = el(id); if (!e) return; e.innerHTML = t ? '<span class="' + (cls || '') + '">' + t + '</span>' : ''; }
@@ -147,14 +147,24 @@ function doLogin(){
     el('who').textContent = 'أهلاً: ' + r.name;
     el('hsub').textContent = 'الفصل والمادة';
     var labels = [], tabs = [];
-    for (var i = 0; i < r.classes.length; i++){ labels.push(r.classes[i].label); tabs.push(r.classes[i].tab); }
-    fill(el('cls'), labels, tabs);
+    ALLCLS = r.classes || [];
+    SUBMAP = r.subjectClasses || {};
     fill(el('sub'), r.subjects);
-    if (labels.length === 1 && r.subjects.length === 1) loadList();
+    fillClasses();
+    el('sub').onchange = fillClasses;
+    if (ALLCLS.length === 1 && r.subjects.length === 1) loadList();
   }).withFailureHandler(function(e){
     el('enter').disabled = false;
     say('gmsg', e.message, 'err');
   }).login(c);
+}
+
+function fillClasses(){
+  var sub = el('sub').value;
+  var list = (SUBMAP && SUBMAP[sub]) ? SUBMAP[sub] : ALLCLS;
+  var labels = [], tabs = [];
+  for (var i = 0; i < list.length; i++){ labels.push(list[i].label); tabs.push(list[i].tab); }
+  fill(el('cls'), labels, tabs);
 }
 
 function render(data){
