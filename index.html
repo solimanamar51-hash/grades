@@ -90,7 +90,7 @@ input.mk.bad{border-color:#c62828;background:#fff4f4}
 
 <script>
 var API_URL = 'https://script.google.com/macros/s/AKfycbwOCOQRZXLeVwqqxmaJ4p9HNXdEsDXmWepyv9GYTz4nRyI8z4m-xnlBXf05FI7zXT_uZQ/exec';
-var MAXM = 40, CODE = '', _cbN = 0;
+var MAXM = 40, CODE = '', _cbN = 0, TEXTSUB = [];
 
 function el(id){ return document.getElementById(id); }
 function say(id, t, cls){ var e = el(id); if (!e) return; e.innerHTML = t ? '<span class="' + (cls || '') + '">' + t + '</span>' : ''; }
@@ -139,6 +139,7 @@ function doLogin(){
     if (!r || !r.ok){ say('gmsg', (r && r.message) ? r.message : 'الكود غير صحيح', 'err'); return; }
     CODE = c;
     MAXM = r.maxMark || 40;
+    TEXTSUB = r.textSubjects || [];
     try { localStorage.setItem('code', c); } catch (e) {}
     say('gmsg', '', '');
     el('gate').className = 'hide';
@@ -171,6 +172,7 @@ function render(data){
   el('save').className = '';
   el('hsub').textContent = el('cls').options[el('cls').selectedIndex].text + ' — ' + el('sub').value;
   var inputs = el('tblwrap').getElementsByTagName('input');
+  if (isTextSub()){ for (var kx = 0; kx < inputs.length; kx++){ var ip = inputs[kx]; ip.type = 'text'; ip.removeAttribute('inputmode'); ip.removeAttribute('pattern'); ip.removeAttribute('min'); ip.removeAttribute('max'); ip.placeholder = 'ناجح / راسب'; } }
   for (var k = 0; k < inputs.length; k++){
     var inp = inputs[k];
     inp._saved = inp.value;
@@ -186,14 +188,17 @@ function status(row, txt, cls){
   sp.textContent = txt || '';
 }
 
+function isTextSub(){ return (TEXTSUB || []).indexOf(el('sub').value) >= 0; }
+function markHint(){ return isTextSub() ? 'اكتب ناجح أو راسب' : 'من 0 لـ ' + MAXM; }
 function validMark(v){
   if (v === '') return true;
+  if (isTextSub()) return v === 'ناجح' || v === 'راسب';
   return !(isNaN(Number(v)) || Number(v) < 0 || Number(v) > MAXM);
 }
 
 function onType(ev){
   var inp = ev.target, row = inp.getAttribute('data-row'), v = inp.value;
-  if (!validMark(v)){ inp.className = 'mk bad'; status(row, 'من 0 لـ ' + MAXM, 'err'); return; }
+  if (!validMark(v)){ inp.className = 'mk bad'; status(row, markHint(), 'err'); return; }
   inp.className = 'mk';
   status(row, '...', '');
   clearTimeout(inp._t);
@@ -202,7 +207,7 @@ function onType(ev){
 
 function saveRow(inp){
   var row = inp.getAttribute('data-row'), v = inp.value;
-  if (!validMark(v)){ status(row, 'من 0 لـ ' + MAXM, 'err'); return; }
+  if (!validMark(v)){ status(row, markHint(), 'err'); return; }
   if (v === inp._saved){ status(row, v === '' ? '' : 'اتحفظ', 'ok'); return; }
   var tab = el('cls').value, sub = el('sub').value;
   status(row, '...', '');
@@ -232,10 +237,10 @@ function saveMarksUI(){
   var entries = [], bad = 0;
   for (var i = 0; i < inputs.length; i++){
     var inp = inputs[i], v = inp.value;
-    if (v !== '' && (isNaN(Number(v)) || Number(v) < 0 || Number(v) > MAXM)){ bad++; inp.className = 'mk bad'; continue; }
+    if (!validMark(v)){ bad++; inp.className = 'mk bad'; continue; }
     entries.push({ row: Number(inp.getAttribute('data-row')), mark: v });
   }
-  if (bad){ say('msg', 'فيه ' + bad + ' درجة غلط: لازم تكون من 0 لـ ' + MAXM, 'err'); return; }
+  if (bad){ say('msg', 'فيه ' + bad + ' خانة غلط: ' + markHint(), 'err'); return; }
   el('save').disabled = true;
   say('msg', 'بيتم الحفظ...', '');
   run.withSuccessHandler(function(r){
